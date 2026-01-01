@@ -4,8 +4,7 @@ import SocialMedia from '../components/SocialMedia.astro';
 import Content from '../components/Content.astro';
 import Support from '../components/Support.astro';
 import Skills from '../components/Skills.astro';
-import { Image } from 'astro:assets';
-import myImage from '../images/icon.png';
+import ProfileAnimation from '../components/ProfileAnimation.astro';
 ---
 
 <Layout title="Masayuki Tanenobu" description="Technology Enthusiast & Writer">
@@ -13,16 +12,7 @@ import myImage from '../images/icon.png';
 		<!-- ヒーローセクション -->
 		<section class="container mx-auto px-4 py-20">
 			<div class="flex flex-col items-center text-center space-y-6">
-				<div class="relative group">
-					<div class="absolute -inset-1 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-500"></div>
-					<Image
-						src={myImage}
-						alt="Masayuki Tanenobu"
-						width={160}
-						height={160}
-						class="relative rounded-full border-4 border-white shadow-xl"
-					/>
-				</div>
+				<ProfileAnimation />
 				<div class="space-y-3">
 					<h1 class="text-5xl md:text-6xl font-bold text-gray-900 tracking-tight">
 						Masayuki Tanenobu

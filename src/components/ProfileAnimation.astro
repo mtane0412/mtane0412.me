@@ -1,0 +1,107 @@
+---
+/**
+ * プロフィール画像のインタラクティブ表示コンポーネント
+ *
+ * 機能:
+ * - ホバー時にガーリック画像を表示
+ * - クリックで通常/ガーリック画像を切り替え
+ */
+import { Image } from 'astro:assets';
+import defaultImage from '../images/icon.png';
+import garlicImage from '../images/profile_garlic.png';
+---
+
+<div class="relative group">
+	<div class="absolute -inset-1 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-500"></div>
+
+	<!-- デフォルト画像 -->
+	<Image
+		id="profile-default"
+		src={defaultImage}
+		alt="Masayuki Tanenobu"
+		width={160}
+		height={160}
+		class="relative rounded-full border-4 border-white shadow-xl cursor-pointer transition-opacity duration-300"
+	/>
+
+	<!-- ガーリック画像（ホバー時とクリック後に表示） -->
+	<Image
+		id="profile-garlic"
+		src={garlicImage}
+		alt="Masayuki Tanenobu (Garlic Mode)"
+		width={160}
+		height={160}
+		class="absolute top-0 left-0 rounded-full border-4 border-white shadow-xl cursor-pointer opacity-0 transition-opacity duration-300 pointer-events-none"
+	/>
+</div>
+
+<script>
+	/**
+	 * プロフィール画像のインタラクション処理
+	 *
+	 * 状態管理:
+	 * - isGarlicMode: クリックによる切り替え状態
+	 *
+	 * イベント:
+	 * - click: 画像の切り替え
+	 * - mouseenter/mouseleave: ホバー時の一時的な表示切り替え
+	 */
+
+	// 画像の切り替え状態を管理（false: デフォルト, true: ガーリック）
+	let isGarlicMode = false;
+
+	const defaultImg = document.getElementById('profile-default') as HTMLElement;
+	const garlicImg = document.getElementById('profile-garlic') as HTMLElement;
+	const container = defaultImg?.parentElement;
+
+	if (container && defaultImg && garlicImg) {
+		// クリックイベント: 画像を切り替える
+		container.addEventListener('click', () => {
+			isGarlicMode = !isGarlicMode;
+			updateImages(isGarlicMode);
+		});
+
+		// ホバーイベント: ガーリックモードでない場合のみホバー表示
+		container.addEventListener('mouseenter', () => {
+			if (!isGarlicMode) {
+				displayGarlicImage();
+			}
+		});
+
+		container.addEventListener('mouseleave', () => {
+			if (!isGarlicMode) {
+				displayDefaultImage();
+			}
+		});
+	}
+
+	/**
+	 * 画像の表示状態を更新する
+	 * @param shouldShowGarlic - true の場合ガーリック画像を表示、false の場合デフォルト画像を表示
+	 */
+	function updateImages(shouldShowGarlic: boolean) {
+		if (shouldShowGarlic) {
+			displayGarlicImage();
+		} else {
+			displayDefaultImage();
+		}
+	}
+
+	/**
+	 * ガーリック画像を表示する
+	 */
+	function displayGarlicImage() {
+		defaultImg.style.opacity = '0';
+		garlicImg.style.opacity = '1';
+		garlicImg.style.pointerEvents = 'auto';
+	}
+
+	/**
+	 * デフォルト画像を表示する
+	 */
+	function displayDefaultImage() {
+		defaultImg.style.opacity = '1';
+		garlicImg.style.opacity = '0';
+		garlicImg.style.pointerEvents = 'none';
+	}
+</script>
