@@ -1,0 +1,100 @@
+---
+import { Icon } from 'astro-icon/components';
+
+/**
+ * ソーシャルメディアリンク一覧
+ */
+const socialLinks = [
+	{
+		title: 'Twitter',
+		url: 'https://twitter.com/mtane0412/',
+		icon: 'simple-icons:twitter',
+		color: 'hover:bg-sky-50'
+	},
+	{
+		title: 'Instagram',
+		url: 'https://www.instagram.com/mtane0412/',
+		icon: 'simple-icons:instagram',
+		color: 'hover:bg-pink-50'
+	},
+	{
+		title: 'Facebook',
+		url: 'https://www.facebook.com/mtane0412/',
+		icon: 'simple-icons:facebook',
+		color: 'hover:bg-blue-50'
+	},
+	{
+		title: 'BlueSky',
+		url: 'https://bsky.app/profile/mtane0412.me',
+		icon: 'simple-icons:bluesky',
+		color: 'hover:bg-blue-50'
+	},
+	{
+		title: 'Mastodon',
+		url: 'https://fedibird.com/@mtane0412',
+		icon: 'simple-icons:mastodon',
+		color: 'hover:bg-purple-50'
+	},
+	{
+		title: 'Misskey',
+		url: 'https://misskey.io/@mtane0412',
+		icon: 'simple-icons:misskey',
+		color: 'hover:bg-green-50'
+	},
+	{
+		title: 'mixi',
+		url: 'https://mixi.jp/show_profile.pl?id=67379023',
+		icon: 'entypo-social:mixi',
+		color: 'hover:bg-orange-50'
+	},
+	{
+		title: 'GitHub',
+		url: 'https://github.com/mtane0412/',
+		icon: 'simple-icons:github',
+		color: 'hover:bg-gray-100'
+	},
+	{
+		title: 'Nostr',
+		url: 'https://nostr.com/npub1nca6cct4ce6zhm5mxhufqjym696jdlyr6h7zq76fqlw5p0gnnyus35j2v3',
+		icon: 'game-icons:ostrich',
+		color: 'hover:bg-purple-50'
+	},
+	{
+		title: 'Twitch',
+		url: 'https://www.twitch.tv/tanenob/',
+		icon: 'simple-icons:twitch',
+		color: 'hover:bg-purple-50'
+	},
+	{
+		title: 'Steam',
+		url: 'https://steamcommunity.com/id/tanenobu/',
+		icon: 'simple-icons:steam',
+		color: 'hover:bg-blue-50'
+	},
+	{
+		title: 'Duolingo',
+		url: 'https://www.duolingo.com/profile/mtane0412',
+		icon: 'simple-icons:duolingo',
+		color: 'hover:bg-green-50'
+	},
+]
+---
+
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+	{socialLinks.map((link) => (
+		<a
+			href={link.url}
+			rel="me"
+			title={link.title}
+			class={`flex items-center gap-3 px-4 py-3 bg-white rounded-xl shadow-sm transition-all duration-200 ${link.color} hover:shadow-md group`}
+		>
+			<Icon
+				name={link.icon}
+				class="w-5 h-5 text-gray-600 group-hover:text-gray-900 transition-colors flex-shrink-0"
+			/>
+			<span class="text-sm font-medium text-gray-700 group-hover:text-gray-900 transition-colors">
+				{link.title}
+			</span>
+		</a>
+	))}
+</div>

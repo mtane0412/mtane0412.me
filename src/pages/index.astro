@@ -1,7 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Links from '../components/Links.astro';
-import Projects from '../components/Projects.astro';
+import SocialMedia from '../components/SocialMedia.astro';
+import Content from '../components/Content.astro';
+import Support from '../components/Support.astro';
 import { Image } from 'astro:assets';
 import myImage from '../images/icon.png';
 ---
@@ -45,19 +46,27 @@ import myImage from '../images/icon.png';
 			</div>
 		</section>
 
-		<!-- リンクセクション -->
+		<!-- ソーシャルメディアセクション -->
 		<section class="container mx-auto px-4 py-12">
 			<div class="max-w-5xl mx-auto">
-				<h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Connect</h2>
-				<Links />
+				<h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Social Media</h2>
+				<SocialMedia />
 			</div>
 		</section>
 
-		<!-- プロジェクトセクション -->
+		<!-- コンテンツセクション -->
+		<section class="container mx-auto px-4 py-12">
+			<div class="max-w-5xl mx-auto">
+				<h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Content</h2>
+				<Content />
+			</div>
+		</section>
+
+		<!-- サポートセクション -->
 		<section class="container mx-auto px-4 py-12 pb-20">
 			<div class="max-w-5xl mx-auto">
-				<h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Projects</h2>
-				<Projects />
+				<h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Support</h2>
+				<Support />
 			</div>
 		</section>
 	</main>

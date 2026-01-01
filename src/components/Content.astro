@@ -1,0 +1,54 @@
+---
+import { Icon } from 'astro-icon/components';
+
+/**
+ * コンテンツ・コミュニティリンク一覧
+ */
+const contentLinks = [
+	{
+		title: 'Ghost',
+		url: 'https://hanatane.net/',
+		icon: 'simple-icons:ghost',
+		color: 'hover:bg-gray-100',
+		description: 'ブログ'
+	},
+	{
+		title: 'Scrapbox',
+		url: 'https://scrapbox.io/mtane0412/',
+		icon: 'simple-icons:scrapbox',
+		color: 'hover:bg-green-50',
+		description: 'ナレッジベース'
+	},
+	{
+		title: 'Discord',
+		url: 'https://discord.gg/aWwM2TeENV',
+		icon: 'simple-icons:discord',
+		color: 'hover:bg-indigo-50',
+		description: 'コミュニティ'
+	},
+]
+---
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+	{contentLinks.map((link) => (
+		<a
+			href={link.url}
+			rel="me"
+			title={link.title}
+			class={`flex flex-col items-center gap-3 p-6 bg-white rounded-xl shadow-sm transition-all duration-200 ${link.color} hover:shadow-md group`}
+		>
+			<Icon
+				name={link.icon}
+				class="w-12 h-12 text-gray-600 group-hover:text-gray-900 transition-colors"
+			/>
+			<div class="text-center">
+				<div class="text-lg font-semibold text-gray-900">
+					{link.title}
+				</div>
+				<div class="text-sm text-gray-500 mt-1">
+					{link.description}
+				</div>
+			</div>
+		</a>
+	))}
+</div>
