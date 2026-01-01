@@ -6,18 +6,59 @@ import { Image } from 'astro:assets';
 import myImage from '../images/icon.png';
 ---
 
-<Layout title="Masayuki Tanenobu" description="私です。">
-	<main>
-		<div class="flex flex-wrap justify-center my-8">
-			<Image src={myImage} alt="profile" width={128} height={128} class="shadow rounded-full max-w-full h-auto align-middle border-none" />
-		</div>
-		<div class="flex flex-wrap justify-center my-4">
-			<h1 class="text-xl text-white">Masayuki Tanenobu</h1>
-		</div>
-		<div class="flex flex-wrap justify-center">
-			<p class="text-white">A useless member of society</p>
-		</div>
-		<Links />
-		<Projects />
+<Layout title="Masayuki Tanenobu" description="Technology Enthusiast & Writer">
+	<main class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+		<!-- ヒーローセクション -->
+		<section class="container mx-auto px-4 py-20">
+			<div class="flex flex-col items-center text-center space-y-6">
+				<div class="relative group">
+					<div class="absolute -inset-1 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-500"></div>
+					<Image
+						src={myImage}
+						alt="Masayuki Tanenobu"
+						width={160}
+						height={160}
+						class="relative rounded-full border-4 border-white shadow-xl"
+					/>
+				</div>
+				<div class="space-y-3">
+					<h1 class="text-5xl md:text-6xl font-bold text-gray-900 tracking-tight">
+						Masayuki Tanenobu
+					</h1>
+					<p class="text-xl md:text-2xl text-gray-600 font-light">
+						Technology Enthusiast & Writer
+					</p>
+				</div>
+			</div>
+		</section>
+
+		<!-- アバウトセクション -->
+		<section class="container mx-auto px-4 py-12">
+			<div class="max-w-3xl mx-auto">
+				<div class="bg-white rounded-2xl shadow-sm p-8 md:p-12">
+					<h2 class="text-3xl font-bold text-gray-900 mb-6">About</h2>
+					<p class="text-lg text-gray-700 leading-relaxed">
+						テクノロジー、ゲーム、サイエンスを中心に、日々の小さな発見や感動を綴っています。<br>
+						様々なプラットフォームで情報を発信しながら、新しい技術や知識の探求を続けています。
+					</p>
+				</div>
+			</div>
+		</section>
+
+		<!-- リンクセクション -->
+		<section class="container mx-auto px-4 py-12">
+			<div class="max-w-5xl mx-auto">
+				<h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Connect</h2>
+				<Links />
+			</div>
+		</section>
+
+		<!-- プロジェクトセクション -->
+		<section class="container mx-auto px-4 py-12 pb-20">
+			<div class="max-w-5xl mx-auto">
+				<h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Projects</h2>
+				<Projects />
+			</div>
+		</section>
 	</main>
 </Layout>
