@@ -1,69 +1,34 @@
 ---
+/**
+ * トップページ
+ *
+ * ドットで描いた顔と、一つの言葉だけで構成します。
+ */
+import LinkList from '../components/LinkList.astro';
+import { mainLinks, message, otherLinks, profile, supportLinks } from '../data/profile';
 import Layout from '../layouts/Layout.astro';
-import SocialMedia from '../components/SocialMedia.astro';
-import Content from '../components/Content.astro';
-import Support from '../components/Support.astro';
-import Skills from '../components/Skills.astro';
-import ProfileAnimation from '../components/ProfileAnimation.astro';
 ---
 
-<Layout title="Masayuki Tanenobu" description="Technology Enthusiast & Writer">
-	<main class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-		<!-- ヒーローセクション -->
-		<section class="container mx-auto px-4 py-20">
-			<div class="flex flex-col items-center text-center space-y-6">
-				<ProfileAnimation />
-				<div class="space-y-3">
-					<h1 class="text-5xl md:text-6xl font-bold text-gray-900 tracking-tight">
-						Masayuki Tanenobu
-					</h1>
-					<p class="text-xl md:text-2xl text-gray-600 font-light">
-						Technology Enthusiast, Writer, Developer, University Student
-					</p>
-				</div>
-			</div>
-		</section>
-
-		<!-- アバウトセクション -->
-		<section class="container mx-auto px-4 py-12">
-			<div class="max-w-3xl mx-auto">
-				<div class="bg-white rounded-2xl shadow-sm p-8 md:p-12">
-					<h2 class="text-3xl font-bold text-gray-900 mb-6">About</h2>
-					<p class="text-lg text-gray-700 leading-relaxed mb-8">
-						猫と田舎暮らしするおじさん、Web開発者、大学生、ゲーマー・ストリーマー。	<br>
-						無職歴が長いので色々なことを考えながら必死に生きています。
-					</p>
-
-					<!-- スキルタグ -->
-					<div class="mt-8 pt-8 border-t border-gray-200">
-						<Skills />
-					</div>
-				</div>
-			</div>
-		</section>
-
-		<!-- ソーシャルメディアセクション -->
-		<section class="container mx-auto px-4 py-12">
-			<div class="max-w-5xl mx-auto">
-				<h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Social Media</h2>
-				<SocialMedia />
-			</div>
-		</section>
-
-		<!-- コンテンツセクション -->
-		<section class="container mx-auto px-4 py-12">
-			<div class="max-w-5xl mx-auto">
-				<h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Content</h2>
-				<Content />
-			</div>
-		</section>
-
-		<!-- サポートセクション -->
-		<section class="container mx-auto px-4 py-12 pb-20">
-			<div class="max-w-5xl mx-auto">
-				<h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Support</h2>
-				<Support />
-			</div>
-		</section>
-	</main>
+<Layout title={profile.name} description={profile.description}>
+  <canvas id="dots" role="img" aria-label="にんにくの顔出しパネルから顔を出す、Masayuki Tanenobu"></canvas>
+  <main>
+    <h1 data-clear-dots>{message.map((line) => <span>{line}</span>)}</h1>
+  </main>
+  <footer lang="en">
+    <p data-clear-dots>{profile.name}</p>
+    <nav aria-label="Links" data-clear-dots>
+      <LinkList links={mainLinks} isIdentity />
+      <details>
+        <summary>More</summary>
+        <div class="others">
+          <LinkList links={otherLinks} isIdentity />
+          <LinkList links={supportLinks} />
+        </div>
+      </details>
+    </nav>
+  </footer>
 </Layout>
+
+<script>
+  import '../scripts/main';
+</script>

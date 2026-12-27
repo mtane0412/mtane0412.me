@@ -1,0 +1,18 @@
+---
+/**
+ * リンクを横に並べる一覧
+ */
+import type { Link } from '../data/profile';
+
+interface Props {
+  links: Link[];
+  /** 本人のアカウントへのリンクなら true（rel="me" を付ける） */
+  isIdentity?: boolean;
+}
+
+const { links, isIdentity = false } = Astro.props;
+---
+
+<ul class="links">
+  {links.map(({ label, url }) => <li><a href={url} rel={isIdentity ? 'me' : undefined}>{label}</a></li>)}
+</ul>
