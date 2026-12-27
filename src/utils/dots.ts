@@ -4,9 +4,6 @@
  * 描画や DOM に依存しない計算だけを置きます。描画は scripts/dot-field.ts が担当します。
  */
 
-/** 顔の外側（夜空）であることを示す値 */
-export const EMPTY_DOT = -1;
-
 export interface Layout {
   x: number;
   y: number;
@@ -28,17 +25,46 @@ const MIN_ALPHA = 0.35;
 const BLACK_POINT = 0.12;
 const LUMINANCE_RANGE = 0.8;
 
+/** まいた範囲の中での粒の位置（0〜1） */
+export interface Grain {
+  u: number;
+  v: number;
+}
+
 /**
- * 画素の明るさから、ドットの大きさの割合（0〜1）を求める
- *
- * 面積が明るさに比例して見えるよう、平方根を半径の割合にします。
+ * 画素の明るさから、粒の密度（0〜1）を求める
  * @param luminance - 明るさ（0〜1）
  * @param alpha - 不透明度（0〜1）
- * @returns 大きさの割合。顔の外側なら EMPTY_DOT
+ * @returns 密度。顔の外側と、黒くつぶれたところは 0
  */
-export function toDotScale(luminance: number, alpha: number): number {
-  if (alpha < MIN_ALPHA) return EMPTY_DOT;
-  return Math.sqrt(Math.min(1, Math.max(0, (luminance - BLACK_POINT) / LUMINANCE_RANGE)));
+export function toDensity(luminance: number, alpha: number): number {
+  if (alpha < MIN_ALPHA) return 0;
+  return Math.min(1, Math.max(0, (luminance - BLACK_POINT) / LUMINANCE_RANGE));
+}
+
+/**
+ * 濃淡に合わせて粒をまく
+ *
+ * マス目ごとに最大1粒を、マスの中でずらして置きます。完全な乱数で置くと、粒が固まってざらつくためです。
+ * @param columns - 横のマスの数
+ * @param rows - 縦のマスの数
+ * @param densityAt - 位置（0〜1）から密度（0〜1）を返す関数
+ * @param random - 0以上1未満の乱数を返す関数
+ */
+export function scatterGrains(
+  columns: number,
+  rows: number,
+  densityAt: (u: number, v: number) => number,
+  random: () => number,
+): Grain[] {
+  const grains: Grain[] = [];
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      if (random() >= densityAt((column + 0.5) / columns, (row + 0.5) / rows)) continue;
+      grains.push({ u: (column + random()) / columns, v: (row + random()) / rows });
+    }
+  }
+  return grains;
 }
 
 /**
@@ -56,26 +82,39 @@ export function computeLayout(width: number, height: number, isPortrait: boolean
   return { x: width * 0.07, y: (height - size) / 2 - height * 0.01, size };
 }
 
+/** 点から範囲までの距離（px）を求める。範囲の中なら 0 */
+export function distanceTo(x: number, y: number, { left, top, right, bottom }: Bounds): number {
+  return Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
+}
+
+/** 画像の端を闇に溶かす幅（顔の一辺に対する割合） */
+const SIDE_FADE = 0.22;
+const BOTTOM_FADE = 0.35;
+
+/** 0〜1の範囲で、始まりと終わりがなめらかな変化に変える */
+export function smoothstep(value: number): number {
+  const clamped = Math.min(1, Math.max(0, value));
+  return clamped * clamped * (3 - 2 * clamped);
+}
+
 /**
- * 点が、範囲とその周囲の余白に入っているかを調べる
- * @param margin - 範囲の外側に足す余白（px）
+ * 画像の四角い切れ目が見えないよう、端に近い粒を減らす割合（0〜1）を求める
+ * @param u - 顔の中の横位置（0〜1）
+ * @param v - 顔の中の縦位置（0〜1）
  */
-export function isInside(x: number, y: number, bounds: Bounds, margin: number): boolean {
+export function edgeFade(u: number, v: number): number {
   return (
-    x > bounds.left - margin && x < bounds.right + margin && y > bounds.top - margin && y < bounds.bottom + margin
+    smoothstep(u / SIDE_FADE) *
+    smoothstep((1 - u) / SIDE_FADE) *
+    smoothstep(v / SIDE_FADE) *
+    smoothstep((1 - v) / BOTTOM_FADE)
   );
 }
 
 /**
- * ポインターから離れる向きの移動量を求める
- * @param dx - ポインターから見たドットの横位置（px）
- * @param dy - ポインターから見たドットの縦位置（px）
- * @param radius - 影響する範囲の半径（px）
- * @param strength - 最大の移動量（px）
+ * 星の半径（px）と明るさ（0〜1）を求める。本物の夜空のように、暗い星を多くする
+ * @param seed - 星ごとの乱数（0〜1）
  */
-export function pushAway(dx: number, dy: number, radius: number, strength: number): { x: number; y: number } {
-  const distance = Math.hypot(dx, dy);
-  if (distance === 0 || distance >= radius) return { x: 0, y: 0 };
-  const amount = ((1 - distance / radius) ** 2 * strength) / distance;
-  return { x: dx * amount, y: dy * amount };
+export function starAppearance(seed: number): { radius: number; brightness: number } {
+  return { radius: 0.4 + 0.6 * seed ** 8, brightness: 0.14 + 0.8 * seed ** 5 };
 }

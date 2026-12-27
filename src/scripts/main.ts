@@ -18,8 +18,3 @@ await Promise.all([face.decode(), document.fonts.ready]);
 const field = new DotField(canvas, face, words);
 const observer = new ResizeObserver(() => field.resize());
 for (const element of [canvas, ...words]) observer.observe(element);
-
-addEventListener('pointermove', ({ pointerType, clientX, clientY }) => {
-  if (pointerType === 'mouse') field.setPointer({ x: clientX, y: clientY });
-});
-document.documentElement.addEventListener('pointerleave', () => field.setPointer(null));
