@@ -53,7 +53,7 @@ vec2 scatterOf(float seed) {
 
 // 湧いてから消えるまでの明るさ
 float fadeOf(float life) {
-  return smoothstep(0.0, 0.3, life) * smoothstep(1.0, 0.7, life);
+  return smoothstep(0.0, 0.3, life) * (1.0 - smoothstep(0.7, 1.0, life));
 }
 
 void main() {
