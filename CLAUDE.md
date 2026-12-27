@@ -29,7 +29,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ├── public/          # 静的アセット（favicon、opengraph画像など）
 ├── src/
 │   ├── components/  # 再利用可能なAstroコンポーネント
-│   ├── data/        # 載せる言葉とリンク（profile.ts）
+│   ├── data/        # 載せる言葉とリンク（profile.ts）、十字の星（constellations.ts）
 │   ├── images/      # ドットの元になる画像
 │   ├── layouts/     # レイアウトコンポーネント
 │   ├── pages/       # ページルート（index.astroがトップページ）
@@ -47,17 +47,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### デザインの方針
 
-- 黒地に白だけを使い、ドットで描いた顔と、一つの言葉（`src/data/profile.ts` の `message`）だけを見せます。実績・スキル・自己紹介の文章は載せません
+- 黒地に白だけを使い、銀河の微塵の中にぼんやり現れる顔と、一つの言葉（`src/data/profile.ts` の `message`）だけを見せます。実績・スキル・自己紹介の文章は載せません
 - 言葉は宮沢賢治「〔雨ニモマケズ〕」の結びの4行です。直前の「ミンナニデクノボートヨバレ」が、本人のタグライン "a useless member of society" と重なります
-- 顔の点がところどころ消えて灯る動きは、『春と修羅』序の「せはしくせはしく明滅しながら」に基づきます
+- 顔は、銀河の微塵が一時だけ集まったものとして見せます。約40秒かけて、ぼんやり現れ、ほどけ、また集まります。はっきり見せません。『農民芸術概論綱要』の「まづもろともにかがやく宇宙の微塵となりて無方の空にちらばらう」に基づきます
+- 微塵の川の上流に北十字、下流に南十字と石炭袋（星のない暗い穴）を置きます。『銀河鉄道の夜』の旅の始まりと終わりです。星の並びは実際の座標（`src/data/constellations.ts`）から求めています
+- 動きは静かに見せます。マウスには反応させません
 
 ### ページの仕組み
 
 - 言葉・リンクを変えるときは `src/data/profile.ts` だけを編集します。言葉の行数や文字数を増やしたら、`src/styles/global.css` の `h1` の大きさを調整し、顔と重ならないか確認します
-- `src/scripts/dot-field.ts` がドットを描き、`src/scripts/main.ts` が起動します。計算は `src/utils/dots.ts` にあります
-- `data-clear-dots` を付けた要素のまわりには点を描きません（文字の近くの点が濁点に見えるため）
+- `src/scripts/dot-field.ts` が粒をまき、`src/scripts/dot-shaders.ts`（WebGL2 のシェーダー）が動かして描きます。起動は `src/scripts/main.ts`、計算は `src/utils/dots.ts`（顔と粒）と `src/utils/galaxy.ts`（銀河と十字）にあります
+- `data-clear-dots` を付けた要素のまわりには星を描きません（文字の近くの点が濁点に見えるため）
 - `src/images/dots-garlic.png` は、`profile_garlic.png` の背景を抜いて白黒にした画像です。favicon も同じ画像から作っています
-- `public/opengraph.webp` は、トップページを 1200×630 で撮影した画像です。見た目を変えたら撮り直します
+- `public/opengraph.webp` は、トップページを 1200×630 で撮影した画像です（開いてから約12秒後、顔が集まったとき）。見た目を変えたら撮り直します
 
 ### 設定の重要事項
 
