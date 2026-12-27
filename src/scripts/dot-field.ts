@@ -55,6 +55,8 @@ export class DotField {
   private radii = new Float32Array();
   private targets = new Float32Array();
   private seeds = new Float32Array();
+  /** 点を描かない文字の範囲 */
+  private wordBounds: Bounds[] = [];
   private frame = 0;
   private pointer: { x: number; y: number } | null = null;
 
@@ -92,6 +94,7 @@ export class DotField {
       this.seeds = Float32Array.from({ length: count }, () => Math.random());
       this.radii = new Float32Array(count);
     }
+    this.wordBounds = this.words.map((element) => element.getBoundingClientRect());
     this.targets = this.createTargets(layout);
     this.requestDraw();
   }
@@ -104,14 +107,15 @@ export class DotField {
   /** 顔をドットの数まで縮小し、画素ごとの明るさを大きさの割合に変える */
   private createTargets(layout: Layout): Float32Array<ArrayBuffer> {
     const targets = new Float32Array(this.columns * this.rows).fill(EMPTY_DOT);
-    const bounds: Bounds[] = this.words.map((element) => element.getBoundingClientRect());
     for (let index = 0; index < targets.length; index++) {
       const x = (index % this.columns) * this.spacing;
       const y = Math.floor(index / this.columns) * this.spacing;
-      if (bounds.some((area) => isInside(x, y, area, WORD_MARGIN))) targets[index] = HIDDEN_DOT;
+      if (this.isNearWords(x, y)) targets[index] = HIDDEN_DOT;
     }
 
     const cells = Math.round(layout.size / this.spacing);
+    // 顔を置く高さがない画面では、夜空だけを描く（大きさ0の画像は読み取れないため）
+    if (cells === 0) return targets;
     const offsetX = Math.round(layout.x / this.spacing);
     const offsetY = Math.round(layout.y / this.spacing);
     const buffer = document.createElement('canvas');
@@ -131,6 +135,10 @@ export class DotField {
       }
     }
     return targets;
+  }
+
+  private isNearWords(x: number, y: number): boolean {
+    return this.wordBounds.some((area) => isInside(x, y, area, WORD_MARGIN));
   }
 
   private requestDraw(): void {
@@ -190,6 +198,8 @@ export class DotField {
           const shift = pushAway(x - pointer.x, y - pointer.y, POINTER_RADIUS, POINTER_STRENGTH);
           x += shift.x;
           y += shift.y;
+          // 逃げた先が文字の近くなら描かない
+          if ((shift.x !== 0 || shift.y !== 0) && this.isNearWords(x, y)) continue;
         }
         context.moveTo(x + radius, y);
         context.arc(x, y, radius, 0, FULL_CIRCLE);

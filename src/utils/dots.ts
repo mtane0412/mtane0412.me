@@ -52,7 +52,7 @@ export function computeLayout(width: number, height: number, isPortrait: boolean
     const size = Math.min(width * 0.86, height * 0.44);
     return { x: (width - size) / 2, y: height * 0.05, size };
   }
-  const size = Math.min(width * 0.52, height * 0.8, height - FOOTER_SPACE * 2);
+  const size = Math.max(0, Math.min(width * 0.52, height * 0.8, height - FOOTER_SPACE * 2));
   return { x: width * 0.07, y: (height - size) / 2 - height * 0.01, size };
 }
 

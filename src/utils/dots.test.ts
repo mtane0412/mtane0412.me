@@ -28,6 +28,10 @@ describe('computeLayout（顔を置く位置を決める）', () => {
     }
   });
 
+  test('高さが足りない画面でも、顔の大きさは負の数にならない', () => {
+    expect(computeLayout(800, 100, false).size).toBe(0);
+  });
+
   test('縦長の画面では、顔が左右中央の上半分に収まる', () => {
     for (const [width, height] of [[320, 568], [390, 844], [768, 1024]]) {
       const { x, y, size } = computeLayout(width, height, true);
