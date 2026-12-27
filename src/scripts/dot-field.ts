@@ -226,13 +226,17 @@ export class DotField {
     ]);
   }
 
-  /** 北十字・南十字と、文字を避けて散らした星を作る。値の並びは ATTRIBUTES のとおり */
+  /** 北十字・南十字と、文字と石炭袋を避けて散らした星を作る。値の並びは ATTRIBUTES のとおり */
   private createStars(width: number, height: number, galaxy: Galaxy, wordAreas: Bounds[]): number[][] {
     const crosses = galaxy.size === 0 ? [] : [...galaxy.north, ...galaxy.south];
     const scattered = Array.from({ length: Math.round((width * height) / AREA_PER_STAR) }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-    })).filter(({ x, y }) => wordAreas.every((area) => distanceTo(x, y, area) > WORD_MARGIN));
+    })).filter(
+      ({ x, y }) =>
+        Math.hypot(x - galaxy.coalsack.x, y - galaxy.coalsack.y) > galaxy.coalsack.radius &&
+        wordAreas.every((area) => distanceTo(x, y, area) > WORD_MARGIN),
+    );
     return [
       ...crosses.map(({ x, y, magnitude }) => [
         x,
