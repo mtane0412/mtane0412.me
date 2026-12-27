@@ -30,7 +30,7 @@ export interface Galaxy {
 const LANDSCAPE_TILT = (62 * Math.PI) / 180;
 const PORTRAIT_TILT = (50 * Math.PI) / 180;
 /** 顔の中心から十字までの距離（顔の一辺に対する割合） */
-const CROSS_DISTANCE = 0.52;
+const CROSS_DISTANCE = 0.48;
 /** 空の角度1度あたりの長さ（顔の一辺に対する割合）。南十字は小さいので大きめに見せる */
 const NORTH_SCALE = 0.0085;
 const SOUTH_SCALE = 0.016;
@@ -39,10 +39,17 @@ const RIVER_WIDTH = 0.3;
 const RIFT_WIDTH = 0.05;
 const RIFT_DEPTH = 0.75;
 
+/** 星座の重心を求める */
+function centroidOf(stars: ConstellationStar[]): Point {
+  return {
+    x: stars.reduce((total, { x }) => total + x, 0) / stars.length,
+    y: stars.reduce((total, { y }) => total + y, 0) / stars.length,
+  };
+}
+
 /** 星座の重心を at に合わせ、回転・拡大して置く */
 function placeStars(stars: ConstellationStar[], at: Point, scale: number, rotation: number): PlacedStar[] {
-  const centerX = stars.reduce((total, { x }) => total + x, 0) / stars.length;
-  const centerY = stars.reduce((total, { y }) => total + y, 0) / stars.length;
+  const { x: centerX, y: centerY } = centroidOf(stars);
   const cos = Math.cos(rotation) * scale;
   const sin = Math.sin(rotation) * scale;
   return stars.map(({ x, y, magnitude }) => ({
@@ -70,6 +77,7 @@ export function computeGalaxy({ x, y, size }: Layout, isPortrait: boolean): Gala
   const axis = Math.atan2(albireo.y - deneb.y, albireo.x - deneb.x);
   const rotation = Math.atan2(direction.y, direction.x) - axis;
   const southScale = size * SOUTH_SCALE;
+  const southCentroid = centroidOf(southernCross);
   return {
     center,
     direction,
@@ -77,8 +85,8 @@ export function computeGalaxy({ x, y, size }: Layout, isPortrait: boolean): Gala
     north: placeStars(northernCross, northAt, size * NORTH_SCALE, rotation),
     south: placeStars(southernCross, southAt, southScale, 0),
     coalsack: {
-      x: southAt.x + coalsack.x * southScale,
-      y: southAt.y + coalsack.y * southScale,
+      x: southAt.x + (coalsack.x - southCentroid.x) * southScale,
+      y: southAt.y + (coalsack.y - southCentroid.y) * southScale,
       radius: coalsack.radius * southScale,
     },
   };

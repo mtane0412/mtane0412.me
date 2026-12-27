@@ -5,6 +5,9 @@
  * 顔は、微塵が集まってぼんやり現れ、川の流れにほどけ、また集まります。
  */
 
+/** シェーダーに渡せる、文字の範囲の最大数 */
+export const MAX_WORD_AREAS = 4;
+
 /** 粒の種類。シェーダーの a_kind に渡す */
 export const KIND = { star: 0, face: 1, galaxy: 2 } as const;
 
@@ -22,6 +25,10 @@ uniform vec2 u_resolution;  // 画面の大きさ（px）
 uniform float u_ratio;      // 1px あたりの実際の画素数
 uniform float u_face_size;  // 顔の一辺（px）
 uniform vec2 u_direction;   // 銀河が流れる向き（長さ1）
+uniform vec3 u_coalsack;    // 石炭袋の中心と半径（px）。半径 0 なら無し
+uniform vec4 u_words[${MAX_WORD_AREAS}];  // 文字の範囲（左・上・右・下、px）
+uniform int u_word_count;
+uniform float u_word_margin; // 文字のまわりに空ける余白（px）
 uniform float u_seconds;    // ページを開いてからの時間（秒）
 uniform bool u_still;       // 動かさずに見せるなら true
 
@@ -56,6 +63,16 @@ float fadeOf(float life) {
   return smoothstep(0.0, 0.3, life) * (1.0 - smoothstep(0.7, 1.0, life));
 }
 
+// 文字の余白に入った粒を消す（0: 消す、1: そのまま）
+float clearOfWords(vec2 position) {
+  float clear = 1.0;
+  for (int i = 0; i < u_word_count; i++) {
+    vec2 outside = max(max(u_words[i].xy - position, position - u_words[i].zw), 0.0);
+    clear *= smoothstep(u_word_margin, u_word_margin * 2.0, length(outside));
+  }
+  return clear;
+}
+
 void main() {
   vec2 position = a_home;
   float alpha = a_brightness;
@@ -78,6 +95,12 @@ void main() {
   } else if (!u_still) {
     alpha *= 0.85 + 0.15 * sin(t * (0.3 + a_seed * 0.6) + a_seed * 1000.0);
   }
+  // 粒は動くので、石炭袋と文字の余白は、動いたあとの位置で判定する
+  if (u_coalsack.z > 0.0) {
+    float depth = distance(position, u_coalsack.xy) / u_coalsack.z;
+    alpha *= 1.0 - exp(-pow(depth, 4.0));
+  }
+  if (a_kind != 0.0) alpha *= clearOfWords(position);
   // 開いた直後は、粒ごとに遅れて現れる
   if (!u_still) alpha *= smoothstep(0.0, 1.8, t - a_seed * 2.2);
 

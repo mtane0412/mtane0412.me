@@ -2,7 +2,7 @@
  * 銀河の配置の計算のテスト
  */
 import { describe, expect, test } from 'vitest';
-import { northernCross, southernCross } from '../data/constellations';
+import { coalsack, northernCross, southernCross } from '../data/constellations';
 import { computeLayout } from './dots';
 import { computeGalaxy, galaxyDensity } from './galaxy';
 
@@ -36,6 +36,23 @@ describe('computeGalaxy（銀河の川と二つの十字を置く）', () => {
     const length = Math.hypot(albireo.x - deneb.x, albireo.y - deneb.y);
     expect((albireo.x - deneb.x) / length).toBeCloseTo(direction.x);
     expect((albireo.y - deneb.y) / length).toBeCloseTo(direction.y);
+  });
+});
+
+describe('computeGalaxy（南十字のまわり）', () => {
+  test('横長の低い画面でも、南十字は下端の名前から離れている', () => {
+    // 名前の上端は画面の下から約53px。文字のまわりに空ける余白は12px
+    for (const [width, height] of [[844, 390], [667, 375], [1360, 850]]) {
+      const { south } = computeGalaxy(computeLayout(width, height, false), false);
+      expect(Math.max(...south.map(({ y }) => y))).toBeLessThan(height - 53 - 12);
+    }
+  });
+
+  test('石炭袋と南十字の位置関係は、本物の空と同じになる', () => {
+    const { south, coalsack: hole } = computeGalaxy(computeLayout(1360, 850, false), false);
+    const scale = hole.radius / coalsack.radius;
+    expect(hole.x - south[0].x).toBeCloseTo((coalsack.x - southernCross[0].x) * scale);
+    expect(hole.y - south[0].y).toBeCloseTo((coalsack.y - southernCross[0].y) * scale);
   });
 });
 

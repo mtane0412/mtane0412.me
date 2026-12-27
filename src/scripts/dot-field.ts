@@ -18,9 +18,9 @@ import {
   toDensity,
 } from '../utils/dots';
 import { type Galaxy, computeGalaxy, galaxyDensity } from '../utils/galaxy';
-import { FRAGMENT_SHADER, KIND, VERTEX_SHADER } from './dot-shaders';
+import { FRAGMENT_SHADER, KIND, MAX_WORD_AREAS, VERTEX_SHADER } from './dot-shaders';
 
-/** 文字のまわりで星を消す余白（px）。近い点は濁点に見えるため */
+/** 文字のまわりで粒と星を消す余白（px）。近い点は濁点に見えるため */
 const WORD_MARGIN = 12;
 /** 文字に近づくにつれて銀河を薄くする範囲（px） */
 const GALAXY_CLEAR_START = 30;
@@ -81,6 +81,7 @@ export class DotField {
     private readonly image: HTMLImageElement,
     private readonly words: Element[],
   ) {
+    if (words.length > MAX_WORD_AREAS) throw new Error(`文字の範囲は ${MAX_WORD_AREAS} 個までです`);
     const gl = canvas.getContext('webgl2', { antialias: false });
     if (!gl) throw new Error('WebGL2 が使えないため、粒を描けません');
     this.gl = gl;
@@ -123,6 +124,12 @@ export class DotField {
     gl.uniform1f(gl.getUniformLocation(program, 'u_ratio'), ratio);
     gl.uniform1f(gl.getUniformLocation(program, 'u_face_size'), layout.size);
     gl.uniform2f(gl.getUniformLocation(program, 'u_direction'), galaxy.direction.x, galaxy.direction.y);
+    const { x: holeX, y: holeY, radius: holeRadius } = galaxy.coalsack;
+    gl.uniform3f(gl.getUniformLocation(program, 'u_coalsack'), holeX, holeY, holeRadius);
+    const edges = wordAreas.flatMap(({ left, top, right, bottom }) => [left, top, right, bottom]);
+    gl.uniform4fv(gl.getUniformLocation(program, 'u_words'), edges);
+    gl.uniform1i(gl.getUniformLocation(program, 'u_word_count'), wordAreas.length);
+    gl.uniform1f(gl.getUniformLocation(program, 'u_word_margin'), WORD_MARGIN);
     this.requestDraw();
   }
 
